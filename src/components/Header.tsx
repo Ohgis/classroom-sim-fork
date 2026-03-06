@@ -3,6 +3,7 @@
 import React from 'react';
 import { ClassroomType, SchoolType, GradeLevel } from '@/types';
 import { GraduationCap, Play, RefreshCw, Sun, Moon } from 'lucide-react';
+import { UserButton, SignInButton, useUser } from '@clerk/nextjs';
 
 interface HeaderProps {
     classroomType: ClassroomType;
@@ -55,6 +56,7 @@ export default function Header({
     isDarkMode,
     onToggleDarkMode,
 }: HeaderProps) {
+    const { isSignedIn, isLoaded } = useUser();
     const [vision, setVision] = React.useState('');
     const [policy, setPolicy] = React.useState('');
 
@@ -70,39 +72,62 @@ export default function Header({
 
     return (
         <header className="header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
                 <GraduationCap size={22} style={{ color: '#4f6ef7' }} />
                 <span className="header-title">学級シミュレーション</span>
-                <button
-                    onClick={onToggleDarkMode}
-                    title={isDarkMode ? 'ライトモードに切り替え' : 'ダークモードに切り替え'}
-                    style={{
-                        background: 'var(--bg-tertiary)',
-                        border: '1px solid var(--border)',
-                        borderRadius: 8,
-                        padding: '5px 8px',
-                        cursor: 'pointer',
-                        color: 'var(--text-secondary)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        transition: 'all 0.2s',
-                        marginLeft: 4,
-                    }}
-                    onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)';
-                        (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent)';
-                    }}
-                    onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)';
-                        (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
-                    }}
-                >
-                    {isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
-                    {isDarkMode ? 'ライト' : 'ダーク'}
-                </button>
+
+                <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+                    {isLoaded && isSignedIn && (
+                        <UserButton />
+                    )}
+                    {isLoaded && !isSignedIn && (
+                        <SignInButton mode="modal">
+                            <button style={{
+                                background: 'var(--accent)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: 8,
+                                padding: '6px 12px',
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                transition: 'background 0.2s'
+                            }}>
+                                ログイン
+                            </button>
+                        </SignInButton>
+                    )}
+
+                    <button
+                        onClick={onToggleDarkMode}
+                        title={isDarkMode ? 'ライトモードに切り替え' : 'ダークモードに切り替え'}
+                        style={{
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border)',
+                            borderRadius: 8,
+                            padding: '5px 8px',
+                            cursor: 'pointer',
+                            color: 'var(--text-secondary)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            transition: 'all 0.2s',
+                        }}
+                        onMouseEnter={(e) => {
+                            (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)';
+                            (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent)';
+                        }}
+                        onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)';
+                            (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+                        }}
+                    >
+                        {isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
+                        {isDarkMode ? 'ライト' : 'ダーク'}
+                    </button>
+                </div>
             </div>
 
             <div className="header-controls">
