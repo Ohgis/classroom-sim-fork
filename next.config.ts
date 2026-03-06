@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    output: 'export',     // 静的HTMLとして出力（Node.jsサーバー不要）
-    trailingSlash: true,  // 静的ファイルのパス互換性
+    // VercelでMiddleware(Basic認証)やAPI Route(Gemini)を使うため、
+    // output: 'export' は削除またはコメントアウトします。
+    trailingSlash: true,
 };
 
 export default nextConfig;
