@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
+export const runtime = 'edge';
+
 export async function POST(req: Request) {
     try {
         const body = await req.json();
@@ -61,10 +63,9 @@ export async function POST(req: Request) {
                         { status: 404 }
                     );
                 }
-                throw err;
+                const errorMessage = err instanceof Error ? err.message : String(err);
+                return NextResponse.json({ error: `Gemini API Error: ${errorMessage}` }, { status: 500 });
             }
-
-
 
         } else {
             // Default to Ollama
