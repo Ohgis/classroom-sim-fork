@@ -167,7 +167,7 @@ export default function SettingsModal({ config: initialConfig, onSave, onClose }
                                 onClick={() => setConfig({
                                     ...config,
                                     provider: 'gemini',
-                                    ollamaModel: config.ollamaModel?.startsWith('gemini-') ? config.ollamaModel : 'gemini-1.5-flash'
+                                    ollamaModel: config.ollamaModel?.startsWith('gemini-') ? config.ollamaModel : 'gemini-2.5-flash'
                                 })}
                                 style={{
                                     padding: '16px',
@@ -218,7 +218,7 @@ export default function SettingsModal({ config: initialConfig, onSave, onClose }
                                 </label>
                                 <select
                                     className="select-area"
-                                    value={config.ollamaModel || 'gemini-1.5-flash'}
+                                    value={config.ollamaModel || 'gemini-2.5-flash'}
                                     onChange={(e) => setConfig({ ...config, ollamaModel: e.target.value })}
                                     style={{
                                         width: '100%',
@@ -231,8 +231,8 @@ export default function SettingsModal({ config: initialConfig, onSave, onClose }
                                         outline: 'none'
                                     }}
                                 >
-                                    <option value="gemini-1.5-flash">gemini-1.5-flash (高速・推奨)</option>
-                                    <option value="gemini-1.5-pro">gemini-1.5-pro (高品質)</option>
+                                    <option value="gemini-2.5-flash">gemini-2.5-flash (高速・最新推奨)</option>
+                                    <option value="gemini-2.5-pro">gemini-2.5-pro (高品質)</option>
                                 </select>
                                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.4 }}>
                                     APIキーはサーバー側で管理されるため、この画面で入力する必要はありません。
