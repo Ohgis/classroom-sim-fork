@@ -17,7 +17,8 @@ export async function POST(req: Request) {
             }
 
             const genAI = new GoogleGenerativeAI(apiKey);
-            const geminiModel = genAI.getGenerativeModel({ model: model }); // e.g. gemini-1.5-flash
+            const actualModelName = model && model.startsWith('gemini-') ? model : 'gemini-1.5-flash';
+            const geminiModel = genAI.getGenerativeModel({ model: actualModelName }); // e.g. gemini-1.5-flash
 
             interface Message {
                 role: string;

@@ -127,7 +127,11 @@ export default function SettingsModal({ config: initialConfig, onSave, onClose }
 
                             {/* Ollama Card */}
                             <div
-                                onClick={() => setConfig({ ...config, provider: 'ollama' })}
+                                onClick={() => setConfig({
+                                    ...config,
+                                    provider: 'ollama',
+                                    ollamaModel: config.ollamaModel?.startsWith('gemini-') ? 'gemma2' : config.ollamaModel
+                                })}
                                 style={{
                                     padding: '16px',
                                     borderRadius: 12,
@@ -160,7 +164,11 @@ export default function SettingsModal({ config: initialConfig, onSave, onClose }
 
                             {/* Gemini API Card */}
                             <div
-                                onClick={() => setConfig({ ...config, provider: 'gemini' })}
+                                onClick={() => setConfig({
+                                    ...config,
+                                    provider: 'gemini',
+                                    ollamaModel: config.ollamaModel?.startsWith('gemini-') ? config.ollamaModel : 'gemini-1.5-flash'
+                                })}
                                 style={{
                                     padding: '16px',
                                     borderRadius: 12,
