@@ -6,7 +6,8 @@ export function middleware(req: NextRequest) {
 
     if (basicAuth) {
         const authValue = basicAuth.split(' ')[1];
-        const [user, pwd] = atob(authValue).split(':');
+        const decodedAuth = Buffer.from(authValue, 'base64').toString('utf-8');
+        const [user, pwd] = decodedAuth.split(':');
 
         const validUser = process.env.BASIC_AUTH_USER;
         const validPass = process.env.BASIC_AUTH_PASSWORD;
