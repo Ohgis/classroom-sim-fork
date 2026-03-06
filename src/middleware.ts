@@ -9,10 +9,10 @@ export function middleware(req: NextRequest) {
         const decodedAuth = Buffer.from(authValue, 'base64').toString('utf-8');
         const [user, pwd] = decodedAuth.split(':');
 
-        const validUser = process.env.BASIC_AUTH_USER;
-        const validPass = process.env.BASIC_AUTH_PASSWORD;
+        const validUser = process.env.BASIC_AUTH_USER?.trim();
+        const validPass = process.env.BASIC_AUTH_PASSWORD?.trim();
 
-        if (validUser && validPass && user === validUser && pwd === validPass) {
+        if (validUser && validPass && user.trim() === validUser && pwd.trim() === validPass) {
             return NextResponse.next();
         }
     }
