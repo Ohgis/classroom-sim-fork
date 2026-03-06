@@ -16,9 +16,14 @@ export function middleware(req: NextRequest) {
         }
     }
 
-    // Bypass authentication entirely if the env vars are not set (e.g., local development without them)
+    // On Vercel, if env vars are missing, we should still prompt or at least throw an error 
+    // rather than failing open if we expected this to be a secure deployment.
+    // To allow local dev to fail open, we check if we are in development, but on Vercel we enforce.
     if (!process.env.BASIC_AUTH_USER || !process.env.BASIC_AUTH_PASSWORD) {
-        return NextResponse.next();
+        if (process.env.NODE_ENV === 'development') {
+            return NextResponse.next();
+        }
+        // If in production and vars are missing, still require auth to fail secure.
     }
 
     return new NextResponse('Auth Required', {
