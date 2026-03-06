@@ -44,10 +44,25 @@ export async function POST(req: Request) {
                 }
             });
 
-            const result = await chat.sendMessage(userPrompt);
-            const responseText = result.response.text();
+            try {
+                const result = await chat.sendMessage(userPrompt);
+                const responseText = result.response.text();
+                return NextResponse.json({ message: { role: 'assistant', content: responseText } });
+            } catch (err: any) {
+                if (err.message && err.message.includes('not found')) {
+                    // Try to fetch available models to help with debugging
+                    const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                    const listData = await listResponse.json();
+                    const availableModels = listData.models ? listData.models.map((m: any) => m.name).join(', ') : 'unknown';
+                    return NextResponse.json(
+                        { error: `Model [${actualModelName}] is not available for your API key. Available models are: ${availableModels}` },
+                        { status: 404 }
+                    );
+                }
+                throw err;
+            }
 
-            return NextResponse.json({ message: { role: 'assistant', content: responseText } });
+
 
         } else {
             // Default to Ollama
