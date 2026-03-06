@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 
 export const maxDuration = 60; // 60 seconds (Hobby max)
 
@@ -18,53 +17,81 @@ export async function POST(req: Request) {
                 return NextResponse.json({ error: 'GEMINI_API_KEY is not set on the server.' }, { status: 500 });
             }
 
-            const genAI = new GoogleGenerativeAI(apiKey);
             const actualModelName = model && model.startsWith('gemini-') ? model : 'gemini-2.5-flash';
-            const geminiModel = genAI.getGenerativeModel({ model: actualModelName }); // e.g. gemini-2.5-flash
 
             interface Message {
                 role: string;
                 content: string;
             }
 
-            // Convert OpenAI/Ollama style messages to Gemini style
             const systemMessage = messages.find((m: Message) => m.role === 'system')?.content || '';
             const history = messages.filter((m: Message) => m.role !== 'system').map((m: Message) => ({
                 role: m.role === 'ai' || m.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: m.content }]
             }));
 
-            // Extract the last message as the user prompt
-            const userPrompt = history.pop()?.parts[0].text || '';
+            // Construct the raw request body for Gemini API
+            interface GeminiRequest {
+                contents: { role: string; parts: { text: string }[] }[];
+                generationConfig: { temperature: number };
+                systemInstruction?: { role: string; parts: { text: string }[] };
+            }
 
-            // Using systemInstruction if supported, or prepending it to the chat history
-            const chat = geminiModel.startChat({
-                history: history,
-                systemInstruction: systemMessage ? { role: 'system', parts: [{ text: systemMessage }] } : undefined,
+            const requestBody: GeminiRequest = {
+                contents: history,
                 generationConfig: {
-                    temperature: 0.3, // Lower temperature for more stable Japanese
+                    temperature: 0.3
                 }
-            });
+            };
+
+            if (systemMessage) {
+                requestBody.systemInstruction = {
+                    role: 'system',
+                    parts: [{ text: systemMessage }]
+                };
+            }
 
             try {
-                const result = await chat.sendMessage(userPrompt);
-                const responseText = result.response.text();
-                return NextResponse.json({ message: { role: 'assistant', content: responseText } });
-            } catch (err: unknown) {
-                if (err instanceof Error && err.message.includes('not found')) {
-                    // Try to fetch available models to help with debugging
-                    const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-                    const listData = await listResponse.json();
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${actualModelName}:generateContent?key=${apiKey}`;
 
-                    type GenerativeModel = { name: string };
-                    const availableModels = listData.models ? (listData.models as GenerativeModel[]).map((m: GenerativeModel) => m.name).join(', ') : 'unknown';
-                    return NextResponse.json(
-                        { error: `Model [${actualModelName}] is not available for your API key. Available models are: ${availableModels}` },
-                        { status: 404 }
-                    );
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody),
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+
+                    if (response.status === 404) {
+                        // Try to fetch available models to help with debugging
+                        const listResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                        const listData = await listResponse.json();
+                        type GenerativeModel = { name: string };
+                        const availableModels = listData.models ? (listData.models as GenerativeModel[]).map((m: GenerativeModel) => m.name).join(', ') : 'unknown';
+                        return NextResponse.json(
+                            { error: `Model [${actualModelName}] is not available. Available models are: ${availableModels}` },
+                            { status: 404 }
+                        );
+                    }
+
+                    throw new Error(`Gemini API responded with status ${response.status}: ${errorText}`);
                 }
+
+                const data = await response.json();
+                const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+                if (!responseText) {
+                    throw new Error("Empty response from Gemini API");
+                }
+
+                return NextResponse.json({ message: { role: 'assistant', content: responseText } });
+
+            } catch (err: unknown) {
                 const errorMessage = err instanceof Error ? err.message : String(err);
-                return NextResponse.json({ error: `Gemini API Error: ${errorMessage}` }, { status: 500 });
+                return NextResponse.json({ error: `Gemini Fetch Error: ${errorMessage}` }, { status: 500 });
             }
 
         } else {
