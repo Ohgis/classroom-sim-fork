@@ -710,37 +710,7 @@ function generateStudent(profile: ClassroomProfile, index: number, schoolType: S
     };
 }
 
-function pickRandomPairs(
-    students: Student[],
-    count: number,
-    existingPairs: Set<string>,
-    excludeIds?: Set<string>
-): Array<{ sourceId: string; targetId: string }> {
-    const pairs: Array<{ sourceId: string; targetId: string }> = [];
-    const available = excludeIds
-        ? students.filter(s => !excludeIds.has(s.id))
-        : students;
 
-    if (available.length < 2) return pairs;
-
-    let attempts = 0;
-    const maxAttempts = count * 10;
-
-    while (pairs.length < count && attempts < maxAttempts) {
-        attempts++;
-        const a = available[Math.floor(Math.random() * available.length)];
-        const b = students[Math.floor(Math.random() * students.length)];
-        if (a.id === b.id) continue;
-
-        const key = a.id < b.id ? `${a.id}-${b.id}` : `${b.id}-${a.id}`;
-        if (existingPairs.has(key)) continue;
-
-        existingPairs.add(key);
-        pairs.push({ sourceId: a.id, targetId: b.id });
-    }
-
-    return pairs;
-}
 
 function generateRelationships(students: Student[], profile: ClassroomProfile, schoolType: SchoolType, grade: GradeLevel): { relationships: Relationship[]; isolatedStudentIds: string[] } {
     const relationships: Relationship[] = [];

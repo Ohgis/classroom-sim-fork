@@ -137,8 +137,7 @@ export function applyIntervention(
     events: Event[],
     interventionId: string,
     targetStudentId?: string | null,
-    eventId?: string | null,
-    teacherIntent?: string
+    eventId?: string | null
 ): { classroom: Classroom; events: Event[]; message: string } {
     const intervention = availableInterventions.find(i => i.id === interventionId);
     if (!intervention) return { classroom, events, message: '' };
@@ -167,7 +166,7 @@ export function applyIntervention(
 
     // トラブル（イベント）への影響判定
     if (targetEvent && !targetEvent.isResolved) {
-        const resolutionResult = evaluateInterventionImpactOnEvent(intervention, targetEvent, targetStudentId, students, teacherIntent);
+        const resolutionResult = evaluateInterventionImpactOnEvent(intervention, targetEvent, targetStudentId, students);
         if (resolutionResult.resolved) {
             targetEvent.isResolved = true;
             message += "\n\n" + resolutionResult.impactMessage;
@@ -213,8 +212,7 @@ function evaluateInterventionImpactOnEvent(
     intervention: Intervention,
     event: Event,
     targetStudentId: string | null | undefined,
-    students: Student[],
-    teacherIntent?: string
+    students: Student[]
 ): { resolved: boolean; impactMessage: string } {
     const eventTitle = event.title;
     const interventionId = intervention.id;

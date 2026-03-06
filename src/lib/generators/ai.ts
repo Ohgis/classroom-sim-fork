@@ -47,7 +47,6 @@ export function generateAIResponse(
 
     const lines: string[] = [];
     // 当事者がいないイベント（クラス全体の問題など）の場合は、汎用的な表現にする
-    const isDirectToStudent = student !== null;
 
     // ===== 質問か対応方針かを判定 =====
     const isQuestion = /[？?]$|ですか[。]?$|でしょうか[。]?$|どう(すれば|したら|すると)|どのように|何(を|が)|教え(て|てください)|コツ|方法|ポイント|アドバイス/.test(userMessage);

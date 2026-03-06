@@ -199,7 +199,7 @@ export default function Home() {
         setEventsHistory(prev => [...prev, events]);
         setClassroomHistory(prev => [...prev, classroom]);
 
-        const result = applyIntervention(classroom, events, interventionId, targetStudentId, eventId, intent);
+        const result = applyIntervention(classroom, events, interventionId, targetStudentId, eventId);
         setClassroom(result.classroom);
         setEvents(result.events);
         return result.message;
