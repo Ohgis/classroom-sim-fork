@@ -192,7 +192,7 @@ export default function Home() {
         }
     }, [classroom, isSimulated, knowledgeDocs, events]);
 
-    const handleIntervention = useCallback((interventionId: string, targetStudentId?: string | null, eventId?: string | null, intent?: string): string | void => {
+    const handleIntervention = useCallback((interventionId: string, targetStudentId?: string | null, eventId?: string | null): string | void => {
         if (!classroom) return;
 
         // 履歴保存
