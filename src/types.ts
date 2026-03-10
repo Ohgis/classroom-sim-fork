@@ -18,6 +18,11 @@ export interface Student {
     clubActivity: string;
     futureDream: string;
     developmentalTrait: string;
+    // 氷山モデル（水面下パラメータ）
+    devSupportStatus: 'なし' | 'グレーゾーン（未支援）' | '診断・支援あり';
+    devBehaviorHints: string[];   // 授業中に観察される行動例（水面上）
+    devUnderlyingCause: string;   // 背景にある認知・感覚特性（水面下）
+    devRippleResistance: number;  // 0.0〜1.0: 周囲の影響を受けにくさ
     attendanceStatus: '通常' | '保健室' | '不登校';
     engagement: {
         emotional: number;

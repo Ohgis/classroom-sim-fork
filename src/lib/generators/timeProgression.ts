@@ -184,12 +184,44 @@ function decayEngagement(students: Student[], classroomType: ClassroomType, elap
         student.engagement.cognitive = clamp(Math.round(student.engagement.cognitive), 1, 5);
         student.engagement.social = clamp(Math.round(student.engagement.social), 1, 5);
     }
+
+    // ======================================================
+    // 波及効果（リップルエフェクト）
+    // グレーゾーン（未支援）の生徒が放置されると、
+    // 周囲の生徒の行動的エンゲージメントが追加低下する
+    // 経過月数が長いほど影響が拡大（氷山モデルの「構造」層）
+    // ======================================================
+    const grayzoneStudents = students.filter(
+        s => s.devSupportStatus === 'グレーゾーン（未支援）' && s.attendanceStatus !== '不登校'
+    );
+
+    if (grayzoneStudents.length > 0) {
+        // 波及強度: 経過月数に応じて増加（最初は小さく、放置するほど拡大）
+        const rippleIntensity = Math.min(0.04 * Math.sqrt(elapsedMonths + 1), 0.15);
+
+        for (const other of students) {
+            if (other.attendanceStatus === '不登校') continue;
+
+            // 波及耐性に応じて影響を減衰（devRippleResistance が高い生徒は影響されにくい）
+            const resistance = typeof other.devRippleResistance === 'number'
+                ? other.devRippleResistance : 0.7;
+            const effectiveDrop = rippleIntensity * (1 - resistance);
+
+            if (effectiveDrop <= 0) continue;
+
+            // 行動的エンゲージメントへの波及（授業中の「乱れ」として表出）
+            other.engagement.behavioral = clamp(
+                Math.round(other.engagement.behavioral - effectiveDrop),
+                1, 5
+            );
+        }
+    }
 }
 
 /**
  * 出席状況の悪化判定
- * 感情・社会エンゲージメントが低い生徒は保健室登校→不登校のリスクがある
- */
+     * 感情・社会エンゲージメントが低い生徒は保健室登校→不登校のリスクがある
+     */
 function degradeAttendance(students: Student[]): void {
     for (const student of students) {
         if (student.attendanceStatus === '不登校') continue;

@@ -95,7 +95,115 @@ const gradeDataMap: Record<string, GradeData> = {
     },
 };
 
-const devTraits = ['なし', '多動傾向', '不注意傾向', 'こだわり', '聴覚過敏', '書字困難', '読みの困難', '通級指導', '日本語指導が必要'];
+// ======= 発達特性設定テーブル（エビデンスベース）=======
+// 出典: 文部科学省2022年調査 / 学術研究
+interface DevTraitConfig {
+    trait: string;
+    maleRate: number;    // 男子の基本発生率
+    femaleRate: number;  // 女子の基本発生率
+    // 学年補正係数（学年が上がるほど「隠れる/低下」傾向）
+    gradeMultiplier: (schoolType: SchoolType, grade: GradeLevel) => number;
+    behaviorHints: string[];    // 授業中に観察される行動（氷山の水面上）
+    underlyingCause: string;    // 背景にある認知・感覚特性（氷山の水面下）
+}
+
+const devTraitConfigs: DevTraitConfig[] = [
+    {
+        trait: '多動傾向',
+        maleRate: 0.028, femaleRate: 0.007,
+        // 小学低学年で最大、中学で低下（外面化から内在化へ）
+        gradeMultiplier: (s, g) => s === '小学校'
+            ? (g <= 2 ? 1.5 : g <= 4 ? 1.2 : 1.0)
+            : (g === 1 ? 0.8 : 0.6),
+        behaviorHints: [
+            '45分の授業のうち15分ほどで集中が切れ、席を立とうとする',
+            '話し合いの場面で突然関係のない話題を話し始める',
+            'ノートを書く途中で手が止まり、周囲をきょろきょろ見回す',
+            '指示を聞いている途中で行動を始めてしまう',
+        ],
+        underlyingCause: '実行機能の弱さ（行動抑制・注意制御）と感覚刺激への過反応が背景にある可能性',
+    },
+    {
+        trait: '不注意傾向',
+        maleRate: 0.024, femaleRate: 0.016,
+        gradeMultiplier: (s, g) => s === '小学校'
+            ? (g <= 3 ? 1.2 : 1.0)
+            : (g === 1 ? 0.9 : 0.8),
+        behaviorHints: [
+            '頻繁に消しゴムや定規など小物をなくし、授業の準備が遅れる',
+            '問いかけに対して的外れな回答をする（指示を最後まで聞いていない）',
+            'ノートがほぼ真っ白か、写す途中で止まっていることが多い',
+            '板書の半分も写せないまま次の授業に進んでしまうことがある',
+        ],
+        underlyingCause: 'ワーキングメモリの容量不足と注意の選択・持続が困難な特性が背景にある可能性',
+    },
+    {
+        trait: 'こだわり',
+        maleRate: 0.013, femaleRate: 0.004,
+        gradeMultiplier: (_s, _g) => 1.0,
+        behaviorHints: [
+            '班活動でルールの解釈をめぐり強く主張し、折り合いがつけられない',
+            '比喩や冗談の表現を字義通りに受け取り、困惑した表情をする',
+            '予定の変更（席替え・時間割の変更）に強い拒否感を示す',
+            '特定の活動には驚異的な集中力を見せる一方、切り替えが難しい',
+        ],
+        underlyingCause: '社会的文脈の読み取りの困難と感覚・認知の単一焦点化特性が背景にある可能性',
+    },
+    {
+        trait: '聴覚過敏',
+        maleRate: 0.010, femaleRate: 0.006,
+        gradeMultiplier: (_s, _g) => 1.0,
+        behaviorHints: [
+            '体育館など反響する場所でのイベント中に耳をふさぐ様子が見られる',
+            '給食時間の騒音が続くと表情が硬くなり食事量が減る',
+            'チャイムや突発的な音に過剰に驚くリアクションをする',
+        ],
+        underlyingCause: '感覚処理の過反応性（聴覚の閾値低下）が背景にある可能性。ASDやADHDと共存しやすい',
+    },
+    {
+        trait: '書字困難',
+        maleRate: 0.014, femaleRate: 0.008,
+        gradeMultiplier: (s, g) => s === '小学校' ? 1.0 : 0.8,
+        behaviorHints: [
+            '漢字のテストで、読めているのに書くことができない漢字が多い',
+            '板書をノートに写すだけで精一杯で、内容を考える余裕がない',
+            '文字が極端に小さかったり、マス目や行からはみ出すことが多い',
+        ],
+        underlyingCause: '微細運動・視知覚の協調困難、または音韻処理の弱さが書字に影響している可能性',
+    },
+    {
+        trait: '読みの困難',
+        maleRate: 0.014, femaleRate: 0.008,
+        gradeMultiplier: (s, g) => s === '小学校' ? 1.0 : 0.8,
+        behaviorHints: [
+            '音読の場面で、同学年の平均と比べて著しくスピードが遅い',
+            '文章問題で答えがわかっているのに問題文を読むことに時間がかかる',
+            '読んでいる行を指でなぞらないと、どこを読んでいるかわからなくなる',
+        ],
+        underlyingCause: '音韻処理・眼球運動の困難（ディスレクシア傾向）が背景にある可能性',
+    },
+    {
+        trait: '通級指導',
+        maleRate: 0.008, femaleRate: 0.005,
+        gradeMultiplier: (_s, _g) => 1.0,
+        behaviorHints: [
+            '週に1〜2回、授業を中座して別室で指導を受けている',
+            'クラスの活動から離れる時間があることを意識してか、少し距離を置いた様子がある',
+        ],
+        underlyingCause: '言語・コミュニケーション・学習面での個別支援が必要な状態。通常学級に在籍しながら特別指導を受けている',
+    },
+    {
+        trait: '日本語指導が必要',
+        maleRate: 0.008, femaleRate: 0.008,
+        gradeMultiplier: (_s, _g) => 1.0,
+        behaviorHints: [
+            '指示の意味が分からず周囲の様子を見てから行動することが多い',
+            '発表やグループ活動で言葉が出てこず、沈黙してしまう場面がある',
+            '日常会話はできているが、教科書の文章になると理解が難しい',
+        ],
+        underlyingCause: '第一言語と日本語の差による言語処理負荷が高い状態。文化的背景の違いも関係している可能性',
+    },
+];
 
 function getGradeData(schoolType: SchoolType, grade: GradeLevel): GradeData {
     const key = gradeKey(schoolType, grade);
@@ -168,7 +276,8 @@ function getSpecificLesson(schoolType: SchoolType, grade: GradeLevel, academicSt
 export interface ClassroomProfile {
     engagementBase: { emotional: number; behavioral: number; cognitive: number; social: number };
     engagementVariance: number;
-    devTraitRate: number;
+    /** 発達特性の基本発生率に対する環境要因の倍率（1.0=標準）*/
+    devEnvironmentMultiplier: number;
     friendshipsPerStudent: number;
     aidsPerStudent: number;
     conflictsPerStudent: number;
@@ -181,7 +290,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '標準的なクラス': {
         engagementBase: { emotional: 3, behavioral: 3, cognitive: 3, social: 3 },
         engagementVariance: 1.5,
-        devTraitRate: 0.1,
+        devEnvironmentMultiplier: 1.0,
         friendshipsPerStudent: 3.0,
         aidsPerStudent: 0.4,
         conflictsPerStudent: 0.35,
@@ -192,7 +301,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '落ち着いたクラス': {
         engagementBase: { emotional: 4.5, behavioral: 4.5, cognitive: 4, social: 4.5 },
         engagementVariance: 0.8,
-        devTraitRate: 0.05,
+        devEnvironmentMultiplier: 0.8,  // 支援体制が整い、発見・対応が早い
         friendshipsPerStudent: 3.8,
         aidsPerStudent: 0.7,
         conflictsPerStudent: 0.15,
@@ -203,7 +312,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '少し慣れている学級': {
         engagementBase: { emotional: 3.5, behavioral: 3, cognitive: 3, social: 3.5 },
         engagementVariance: 1.2,
-        devTraitRate: 0.1,
+        devEnvironmentMultiplier: 1.0,
         friendshipsPerStudent: 2.6,
         aidsPerStudent: 0.3,
         conflictsPerStudent: 0.5,
@@ -214,7 +323,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '荒れ始めの学級': {
         engagementBase: { emotional: 2.5, behavioral: 1.8, cognitive: 2, social: 2.5 },
         engagementVariance: 1.5,
-        devTraitRate: 0.15,
+        devEnvironmentMultiplier: 1.3,  // 荒れた環境では特性が見過ごされやすい
         friendshipsPerStudent: 1.8,
         aidsPerStudent: 0.15,
         conflictsPerStudent: 1.0,
@@ -225,7 +334,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '孤立傾向の子がいる学級': {
         engagementBase: { emotional: 3, behavioral: 3, cognitive: 3, social: 2 },
         engagementVariance: 1.5,
-        devTraitRate: 0.12,
+        devEnvironmentMultiplier: 1.1,
         friendshipsPerStudent: 2.4,
         aidsPerStudent: 0.35,
         conflictsPerStudent: 0.35,
@@ -236,7 +345,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '不登校の子がいる学級': {
         engagementBase: { emotional: 3, behavioral: 3, cognitive: 3, social: 3 },
         engagementVariance: 1.5,
-        devTraitRate: 0.1,
+        devEnvironmentMultiplier: 1.1,
         friendshipsPerStudent: 2.4,
         aidsPerStudent: 0.3,
         conflictsPerStudent: 0.45,
@@ -247,7 +356,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '暴力が起きている学級': {
         engagementBase: { emotional: 2, behavioral: 1.5, cognitive: 2, social: 2 },
         engagementVariance: 1.8,
-        devTraitRate: 0.15,
+        devEnvironmentMultiplier: 1.4,  // 最も特性が見過ごされやすい環境
         friendshipsPerStudent: 1.5,
         aidsPerStudent: 0.1,
         conflictsPerStudent: 1.5,
@@ -258,7 +367,7 @@ export const classroomProfiles: Record<ClassroomType, ClassroomProfile> = {
     '器物破損が多い学級': {
         engagementBase: { emotional: 2.2, behavioral: 1.5, cognitive: 2, social: 2.5 },
         engagementVariance: 1.6,
-        devTraitRate: 0.15,
+        devEnvironmentMultiplier: 1.2,
         friendshipsPerStudent: 1.8,
         aidsPerStudent: 0.15,
         conflictsPerStudent: 0.8,
@@ -281,7 +390,37 @@ function generateStudent(profile: ClassroomProfile, index: number, schoolType: S
     const lastName = randomPick(availableLastNames);
     usedLastNames.add(lastName);
 
-    const hasTrait = Math.random() < profile.devTraitRate;
+    // ======================================
+    // エビデンスベースの発達特性選定ロジック
+    // 各特性を独立した確率で評価（重複あり）
+    // ======================================
+    const selectedTraits: DevTraitConfig[] = [];
+    for (const config of devTraitConfigs) {
+        const baseRate = isMale ? config.maleRate : config.femaleRate;
+        const adjustedRate = baseRate * config.gradeMultiplier(schoolType, grade) * profile.devEnvironmentMultiplier;
+        if (Math.random() < adjustedRate) {
+            selectedTraits.push(config);
+        }
+    }
+    // 最大2特性まで（最初の2つを採用）
+    const activeTraits = selectedTraits.slice(0, 2);
+    // 主特性（最初の特性）を developmentalTrait として使用
+    const primaryTrait = activeTraits.length > 0 ? activeTraits[0] : null;
+    const developmentalTrait = primaryTrait ? primaryTrait.trait : 'なし';
+
+    // 行動観察ヒント: 一次特性から2件 + 二次特性から1件を組み合わせる
+    let devBehaviorHints: string[] = [];
+    if (primaryTrait) {
+        devBehaviorHints = [...primaryTrait.behaviorHints.slice(0, 2)];
+        if (activeTraits.length >= 2) {
+            devBehaviorHints.push(activeTraits[1].behaviorHints[0]);
+        }
+    }
+    const devUnderlyingCause = primaryTrait ? primaryTrait.underlyingCause : '';
+
+    // 波及耐性: 特性なし→0.7, 特性あり→0.3〜0.5（周囲の影響を受けやすい）
+    const devRippleResistance = activeTraits.length === 0 ? 0.7 + Math.random() * 0.3
+        : 0.3 + Math.random() * 0.2;
 
     let attendanceStatus: Student['attendanceStatus'] = '通常';
     const r = Math.random();
@@ -309,7 +448,6 @@ function generateStudent(profile: ClassroomProfile, index: number, schoolType: S
     if (hobby === '習い事') {
         hobby = getSpecificLesson(schoolType, grade, academicStrength, skill);
     }
-    const developmentalTrait = hasTrait ? randomPick(devTraits.filter(t => t !== 'なし')) : 'なし';
 
     // 1. 苦手科目の生成（得意科目と被らないようにする）
     const availableWeak = gData.academicStrengths.filter(s => s !== academicStrength && s !== '特になし');
@@ -552,7 +690,7 @@ function generateStudent(profile: ClassroomProfile, index: number, schoolType: S
         conscientiousness: clamp(Math.round(1 + (Math.random() * 4)), 1, 5),
         extraversion: isSporty ? clamp(Math.round(3 + (Math.random() * 2)), 1, 5) : clamp(Math.round(1 + (Math.random() * 4)), 1, 5),
         agreeableness: clamp(Math.round(1 + (Math.random() * 4)), 1, 5),
-        neuroticism: hasTrait ? clamp(Math.round(3 + (Math.random() * 2)), 1, 5) : clamp(Math.round(1 + (Math.random() * 4)), 1, 5),
+        neuroticism: activeTraits.length > 0 ? clamp(Math.round(3 + (Math.random() * 2)), 1, 5) : clamp(Math.round(1 + (Math.random() * 4)), 1, 5),
         attachmentStyle: '安定型' as Student['traits']['attachmentStyle'],
         schoolCaste: '2軍（中間層）' as Student['traits']['schoolCaste'],
         fixedRelationshipDesire: 3,
@@ -699,6 +837,10 @@ function generateStudent(profile: ClassroomProfile, index: number, schoolType: S
         clubActivity,
         futureDream,
         developmentalTrait,
+        devSupportStatus: 'なし' as Student['devSupportStatus'], // generateClassroom でクラス単位で上書きする
+        devBehaviorHints,
+        devUnderlyingCause,
+        devRippleResistance,
         attendanceStatus,
         engagement: {
             emotional: finalEmotional,
@@ -876,6 +1018,23 @@ export function generateClassroom(type: ClassroomType, studentCount: number, sch
     for (let i = 0; i < studentCount; i++) {
         students.push(generateStudent(profile, i, schoolType, grade, usedLastNames));
     }
+
+    // ======================================================
+    // 支援状況のクラス単位割り当て（グレーゾーン制御）
+    // ユーザープロトコル: 1名のみ「診断・支援あり」、残りは「グレーゾーン（未支援）」
+    // ======================================================
+    const traitStudents = students.filter(s => s.developmentalTrait !== 'なし');
+
+    if (traitStudents.length > 0) {
+        // 特性あり生徒のうち1名のみ「診断・支援あり」に設定（ランダム選出）
+        const diagnosedIndex = Math.floor(Math.random() * traitStudents.length);
+        traitStudents.forEach((student, idx) => {
+            student.devSupportStatus = idx === diagnosedIndex
+                ? '診断・支援あり'
+                : 'グレーゾーン（未支援）';
+        });
+    }
+    // 特性なし生徒は 'なし' のまま（generateStudent で設定済み）
 
     const { relationships, isolatedStudentIds } = generateRelationships(students, profile, schoolType, grade);
 

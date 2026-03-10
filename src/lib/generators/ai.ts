@@ -349,7 +349,33 @@ export function generateAIResponse(
     // 4. 発達特性がある場合のみ配慮事項を追加
     if (student && student.developmentalTrait !== 'なし') {
         lines.push('');
-        lines.push(`🧩 **${student.developmentalTrait}がある場合の注意点：**`);
+
+        // --- 支援状況に応じたヘッダー（氷山モデル）---
+        if (student.devSupportStatus === 'グレーゾーン（未支援）') {
+            lines.push(`🔎 **【見極めのポイント】${student.name}さんに「合理的配慮」が必要かもしれません：**`);
+            lines.push('この生徒は現在、専門家による診断や校内委員会の判断を受けていない状態です。「本人の努力不足」と見られがちですが、授業中に以下のような行動が見られていませんか？（氷山の水面上）');
+            lines.push('');
+            if (student.devBehaviorHints && student.devBehaviorHints.length > 0) {
+                student.devBehaviorHints.forEach((hint: string) => lines.push(`• ${hint}`));
+            }
+            lines.push('');
+            lines.push('これらが繰り返し起きている場合、背景に認知・感覚の特性がある可能性があります。まずは「合理的配慮」として小さな環境調整を試みましょう。');
+            // 介入キーワードがある場合は背景特性（水面下）も開示
+            if ((hasListening || hasEmpathy || hasEnvironment || hasConsult) && student.devUnderlyingCause) {
+                lines.push('');
+                lines.push(`💡 **【氷山の水面下】考えられる認知・感覚特性：**`);
+                lines.push(`• ${student.devUnderlyingCause}`);
+                lines.push('まずは担任として「気になっている」と率直に伝え、特別支援コーディネーターや養護教諭に相談してみましょう。');
+            }
+            lines.push('');
+            lines.push(`🧩 **具体的な「合理的配慮」として試せること（${student.developmentalTrait}）：**`);
+        } else if (student.devSupportStatus === '診断・支援あり') {
+            lines.push(`🧩 **${student.developmentalTrait}（診断・支援あり）への配慮事項：**`);
+            lines.push('この生徒についてはすでに支援体制が整っています。以下の配慮を継続してください。');
+        } else {
+            lines.push(`🧩 **${student.developmentalTrait}がある場合の注意点：**`);
+        }
+
         switch (student.developmentalTrait) {
             case '多動傾向':
                 lines.push('• 「じっとして」と言わない。「3分だけ座ろう」と具体的に');

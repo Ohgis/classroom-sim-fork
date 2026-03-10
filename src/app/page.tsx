@@ -409,17 +409,9 @@ export default function Home() {
                 isSimulated={isSimulated}
                 isDarkMode={isDarkMode}
                 onToggleDarkMode={handleToggleDarkMode}
+                onOpenAISettings={() => setIsSettingsOpen(true)}
             />
-            {/* AI設定ボタン */}
-            <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 100 }}>
-                <button
-                    onClick={() => setIsSettingsOpen(true)}
-                    className="secondary-btn"
-                    style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 6 }}
-                >
-                    <SettingsIcon size={16} /> AI設定
-                </button>
-            </div>
+
             {isSettingsOpen && (
                 <SettingsModal
                     config={aiConfig}

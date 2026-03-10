@@ -21,13 +21,13 @@ if ! command -v npm &> /dev/null; then
 fi
 
 # npm run dev をバックグラウンドで起動
-npm run dev &
+PORT=3001 npm run dev &
 DEV_PID=$!
 
 # サーバーが応答するまで待機（最大30秒）
 echo "⏳ サーバーを起動しています..."
 for i in {1..30}; do
-    if curl -s -o /dev/null -w "%{http_code}" http://localhost:3000 2>/dev/null | grep -q "200"; then
+    if curl -s -o /dev/null -w "%{http_code}" http://localhost:3001 2>/dev/null | grep -q "200"; then
         break
     fi
     sleep 1
@@ -36,7 +36,7 @@ done
 echo ""
 
 # ブラウザで開く
-open "http://localhost:3000"
+open "http://localhost:3001"
 
 echo "✅ アプリが起動しました！"
 echo "   ⚠️ 終了するには、このウィンドウを閉じるか Ctrl+C を押してください。"

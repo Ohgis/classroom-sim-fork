@@ -18,6 +18,10 @@ async function runComparison() {
         clubActivity: 'なし',
         futureDream: 'サッカー選手',
         developmentalTrait: '多動・衝動性あり',
+        devSupportStatus: 'グレーゾーン（未支援）',
+        devBehaviorHints: ['45分の授業のうち15分ほどで集中が切れ、席を立とうとする', '指示を聞いている途中で行動を始めてしまう'],
+        devUnderlyingCause: '実行機能の弱さ（行動抑制・注意制御）と感覚刺激への過反応が背景にある可能性',
+        devRippleResistance: 0.35,
         attendanceStatus: '通常',
         engagement: { emotional: 2, behavioral: 1, cognitive: 2, social: 2 },
         traits: {

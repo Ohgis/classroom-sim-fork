@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ClassroomType, SchoolType, GradeLevel } from '@/types';
-import { GraduationCap, Play, RefreshCw, Sun, Moon } from 'lucide-react';
+import { GraduationCap, Play, RefreshCw, Sun, Moon, Settings as SettingsIcon } from 'lucide-react';
 import { UserButton, SignInButton, useUser } from '@clerk/nextjs';
 
 interface HeaderProps {
@@ -20,6 +20,7 @@ interface HeaderProps {
     isSimulated: boolean;
     isDarkMode: boolean;
     onToggleDarkMode: () => void;
+    onOpenAISettings: () => void;
 }
 
 const classroomTypes: ClassroomType[] = [
@@ -55,6 +56,7 @@ export default function Header({
     isSimulated,
     isDarkMode,
     onToggleDarkMode,
+    onOpenAISettings,
 }: HeaderProps) {
     const { isSignedIn, isLoaded } = useUser();
     const [vision, setVision] = React.useState('');
@@ -126,6 +128,35 @@ export default function Header({
                     >
                         {isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
                         {isDarkMode ? 'ライト' : 'ダーク'}
+                    </button>
+
+                    <button
+                        onClick={onOpenAISettings}
+                        style={{
+                            background: 'var(--bg-tertiary)',
+                            border: '1px solid var(--border)',
+                            borderRadius: 8,
+                            padding: '5px 8px',
+                            cursor: 'pointer',
+                            color: 'var(--text-secondary)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 4,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            transition: 'all 0.2s',
+                        }}
+                        onMouseEnter={(e) => {
+                            (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--accent)';
+                            (e.currentTarget as HTMLButtonElement).style.color = 'var(--accent)';
+                        }}
+                        onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)';
+                            (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+                        }}
+                    >
+                        <SettingsIcon size={14} />
+                        AI設定
                     </button>
                 </div>
             </div>
