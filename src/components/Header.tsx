@@ -77,6 +77,16 @@ export default function Header({
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%' }}>
                 <GraduationCap size={22} style={{ color: '#4f6ef7' }} />
                 <span className="header-title">学級シミュレーション</span>
+                <span style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: 'white',
+                    background: '#4f6ef7',
+                    padding: '2px 6px',
+                    borderRadius: 4,
+                    marginLeft: 4,
+                    transform: 'translateY(1px)'
+                }}>Beta 2.1</span>
 
                 <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
                     {isLoaded && isSignedIn && (
